@@ -1,6 +1,6 @@
 # Unbound Installation (ARM64/AArch64)
 
-This guide walks you through building **Unbound 1.26.2** from source on an **ARM64 / AArch64** machine running Debian or Ubuntu, a Raspberry Pi for example.
+This guide walks you through building **Unbound 1.26.3** from source on an **ARM64 / AArch64** machine running Debian or Ubuntu, a Raspberry Pi for example.
 
 After the build you run a small post-install script, drop in a ready-made configuration and check that DNSSEC works.
 
@@ -74,18 +74,18 @@ sudo apt install bison flex libevent-dev libexpat1-dev libhiredis-dev libnghttp2
 Grab the source archive, check it and unpack it.
 
 ```bash
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz.sha256
-[ "$(sha256sum unbound-1.26.2.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.2.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
-tar -xvzf unbound-1.26.2.tar.gz
-cd unbound-1.26.2/
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz.sha256
+[ "$(sha256sum unbound-1.26.3.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.3.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
+tar -xvzf unbound-1.26.3.tar.gz
+cd unbound-1.26.3/
 ```
 
 ### Good to know
 
 The checksum line has to print `Checksum OK`. If it prints anything else, the download is broken or someone messed with it. Delete it and stop here.
 
-This guide uses version `1.26.2`. Unbound ships security releases pretty regularly, so have a look at https://nlnetlabs.nl/projects/unbound/download/ first. If there's a newer version, use it and change the version number in the URLs and the directory name.
+This guide uses version `1.26.3`. Unbound ships security releases pretty regularly, so have a look at https://nlnetlabs.nl/projects/unbound/download/ first. If there's a newer version, use it and change the version number in the URLs and the directory name.
 
 ## 5. Configure the build <a id="step-5"></a>
 
@@ -345,11 +345,11 @@ To upgrade an Unbound you installed with this guide, repeat steps 4 to 6 with th
 ```bash
 cd $HOME
 
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz.sha256
-[ "$(sha256sum unbound-1.26.2.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.2.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
-tar -xvzf unbound-1.26.2.tar.gz
-cd unbound-1.26.2/
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz.sha256
+[ "$(sha256sum unbound-1.26.3.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.3.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
+tar -xvzf unbound-1.26.3.tar.gz
+cd unbound-1.26.3/
 
 export CFLAGS="-O2"
 ./configure --build=aarch64-linux-gnu --prefix=/usr --includedir=\${prefix}/include --infodir=\${prefix}/share/info --libdir=\${prefix}/lib/aarch64-linux-gnu --mandir=\${prefix}/share/man --localstatedir=/var --runstatedir=/run --sysconfdir=/etc --with-chroot-dir= --with-dnstap-socket-path=/run/dnstap.sock --with-libevent --with-libhiredis --with-libnghttp2 --with-pidfile=/run/unbound.pid --with-pythonmodule --with-pyunbound --with-rootkey-file=/var/lib/unbound/root.key --disable-dependency-tracking --disable-flto --disable-maintainer-mode --disable-option-checking --disable-rpath --disable-silent-rules --enable-cachedb --enable-dnstap --enable-subnet --enable-systemd --enable-tfo-client --enable-tfo-server
@@ -379,11 +379,11 @@ sudo apt --purge autoremove unbound -y
 
 sudo apt install bison flex libevent-dev libexpat1-dev libhiredis-dev libnghttp2-dev libprotobuf-c-dev libssl-dev libsystemd-dev pkg-config protobuf-c-compiler python3-dev swig build-essential python-is-python3 dns-root-data dnsutils wget curl -y
 
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz
-wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz.sha256
-[ "$(sha256sum unbound-1.26.2.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.2.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
-tar -xvzf unbound-1.26.2.tar.gz
-cd unbound-1.26.2/
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz
+wget https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz.sha256
+[ "$(sha256sum unbound-1.26.3.tar.gz | cut -d' ' -f1)" = "$(cut -d' ' -f1 unbound-1.26.3.tar.gz.sha256)" ] && echo "Checksum OK" || echo "Checksum FAILED"
+tar -xvzf unbound-1.26.3.tar.gz
+cd unbound-1.26.3/
 
 export CFLAGS="-O2"
 ./configure --build=aarch64-linux-gnu --prefix=/usr --includedir=\${prefix}/include --infodir=\${prefix}/share/info --libdir=\${prefix}/lib/aarch64-linux-gnu --mandir=\${prefix}/share/man --localstatedir=/var --runstatedir=/run --sysconfdir=/etc --with-chroot-dir= --with-dnstap-socket-path=/run/dnstap.sock --with-libevent --with-libhiredis --with-libnghttp2 --with-pidfile=/run/unbound.pid --with-pythonmodule --with-pyunbound --with-rootkey-file=/var/lib/unbound/root.key --disable-dependency-tracking --disable-flto --disable-maintainer-mode --disable-option-checking --disable-rpath --disable-silent-rules --enable-cachedb --enable-dnstap --enable-subnet --enable-systemd --enable-tfo-client --enable-tfo-server
