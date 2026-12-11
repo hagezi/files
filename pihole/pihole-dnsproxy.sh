@@ -276,15 +276,15 @@ conf_listen() {
 # Resolve TEST_DOMAIN via dnsproxy. Tries a few times, the service needs a
 # moment after a (re)start. Returns 0 if dig is not installed.
 dns_test() {
-  local a p
+  local a p answer
   read -r a p < <(conf_listen)
   if ! command -v dig >/dev/null; then
     warn "dig not found, skipping the DNS test (apt install dnsutils)"
     return 0
   fi
   for _ in 1 2 3 4 5 6; do
-    if dig +time=2 +tries=1 +short @"$a" -p "$p" "$TEST_DOMAIN" A 2>/dev/null \
-         | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
+    answer=$(dig +time=2 +tries=1 +short @"$a" -p "$p" "$TEST_DOMAIN" A 2>/dev/null)
+    if grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' <<<"$answer"; then
       return 0
     fi
     sleep 1
@@ -313,7 +313,7 @@ fetch_release() {
   REL_ASSET="dnsproxy-linux-$ARCH-$REL_TAG.tar.gz"
   REL_URL="https://github.com/$REPO/releases/download/$REL_TAG/$REL_ASSET"
 
-  printf '%s\n' "$flat" | grep -qF "\"name\":\"$REL_ASSET\"" \
+  grep -qF "\"name\":\"$REL_ASSET\"" <<<"$flat" \
     || die "release $REL_TAG has no asset $REL_ASSET"
   # The digest follows the name inside the same asset object
   REL_SHA=$(printf '%s\n' "$flat" | awk -v n="\"name\":\"$REL_ASSET\"" '
@@ -391,7 +391,7 @@ svc_enabled() { systemctl is-enabled --quiet "$UNIT" 2>/dev/null; }
 
 port_in_use() {
   command -v ss >/dev/null || return 1
-  ss -Hlnu "sport = :$1" 2>/dev/null | grep -q . || ss -Hlnt "sport = :$1" 2>/dev/null | grep -q .
+  [ -n "$(ss -Hlnu "sport = :$1" 2>/dev/null)" ] || [ -n "$(ss -Hlnt "sport = :$1" 2>/dev/null)" ]
 }
 
 # ---------------------------------------------------------------------------
@@ -543,10 +543,11 @@ set_pihole_upstream() {
 }
 
 pihole_uses_us() {
-  local a p
+  local a p upstreams
   command -v pihole-FTL >/dev/null || return 1
   read -r a p < <(conf_listen)
-  pihole-FTL --config dns.upstreams 2>/dev/null | grep -qF "$a#$p"
+  upstreams=$(pihole-FTL --config dns.upstreams 2>/dev/null)
+  grep -qF "$a#$p" <<<"$upstreams"
 }
 
 # ---------------------------------------------------------------------------
