@@ -86,8 +86,9 @@ Commands:
   auto-update on|off
                     Turn the weekly automatic update (systemd timer) on or off.
                     Runs on Monday between 05:00 and 05:30.
-  pihole            Make dnsproxy the only Pi-hole upstream. Prints the old
-                    upstreams first, so you can go back.
+  pihole            Make dnsproxy the only Pi-hole upstream, if it is running
+                    and answers. Prints the old upstreams first, so you can
+                    go back.
   uninstall         Stop and remove dnsproxy, the service and the timer.
                     The config is kept, use --purge to remove it too.
 
@@ -523,11 +524,12 @@ EOF
 # ---------------------------------------------------------------------------
 # Pi-hole
 # ---------------------------------------------------------------------------
+# Make dnsproxy the only Pi-hole upstream. Returns 1 if that did not work.
 set_pihole_upstream() {
   local a p old
   if ! command -v pihole-FTL >/dev/null; then
     warn "pihole-FTL not found, Pi-hole upstream not changed"
-    return 0
+    return 1
   fi
   read -r a p < <(conf_listen)
   old=$(pihole-FTL --config dns.upstreams 2>/dev/null)
@@ -536,6 +538,7 @@ set_pihole_upstream() {
     note "Pi-hole upstream is now $a#$p"
   else
     warn "could not set the Pi-hole upstream, set $a#$p in the web interface"
+    return 1
   fi
 }
 
@@ -683,6 +686,14 @@ cmd_status() {
   fi
 }
 
+cmd_pihole() {
+  need_root
+  # Never point Pi-hole at a dnsproxy that is not answering
+  svc_active || die "dnsproxy is not running, run install first"
+  dns_test   || die "dnsproxy does not answer DNS queries, Pi-hole upstream not changed"
+  set_pihole_upstream || exit 1
+}
+
 cmd_auto() {
   need_root
   case "$AUTO_ARG" in
@@ -726,7 +737,7 @@ case "$CMD" in
   check)       cmd_check; exit $? ;;
   status)      cmd_status; exit $? ;;
   auto-update) cmd_auto ;;
-  pihole)      need_root; set_pihole_upstream ;;
+  pihole)      cmd_pihole ;;
   uninstall)   cmd_uninstall ;;
 esac
 exit 0

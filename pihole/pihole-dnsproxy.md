@@ -57,7 +57,8 @@ sudo pihole-dnsproxy pihole         # make it the only Pi-hole upstream
 sudo pihole-dnsproxy auto-update on # weekly updates
 ```
 
-`pihole` prints your old upstreams first, so you can switch back. You can also
+`pihole` only switches if dnsproxy is running and answers, and it prints your
+old upstreams first, so you can switch back. You can also
 do it by hand: Pi-hole web interface, Settings > DNS, untick all upstreams and
 add `127.0.0.1#5053` as custom upstream.
 
