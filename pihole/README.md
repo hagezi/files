@@ -10,11 +10,19 @@ The scripts open the database read-only, so they are safe to run on a live syste
 | `pihole-domainexport.sh` | Export blocked and/or passed domains to text files | [pihole-domainexport.md](pihole-domainexport.md) |
 | `pihole-upstreamtime.sh` | DNS performance: cache hit rate, errors, client latency, reply times per upstream | [pihole-upstreamtime.md](pihole-upstreamtime.md) |
 
+Plus one helper that doesn't touch the database:
+
+| Script | Purpose | Documentation |
+|---|---|---|
+| `pihole-dnsproxy.sh` | Install AdGuard dnsproxy as encrypted local upstream (DoH3) and keep it up to date | [pihole-dnsproxy.md](pihole-dnsproxy.md) |
+
 ## Requirements
 
 - Pi-hole v6 (uses the `sqlite3` built into `pihole-FTL`, no extra package needed)
 - bash 4+, GNU date
 - Read access to the database, so usually run with `sudo`
+
+`pihole-dnsproxy` needs systemd, `curl` and root instead, see its documentation.
 
 ## Installation
 
@@ -22,7 +30,7 @@ Download and install all scripts to `/usr/local/bin`:
 
 ```bash
 URL=https://raw.githubusercontent.com/hagezi/files/refs/heads/main/pihole
-for s in pihole-replycheck pihole-blockrate pihole-domainexport pihole-upstreamtime; do
+for s in pihole-replycheck pihole-blockrate pihole-domainexport pihole-upstreamtime pihole-dnsproxy; do
   sudo curl -fsSL "$URL/$s.sh" -o "/usr/local/bin/$s" && sudo chmod 755 "/usr/local/bin/$s"
 done
 ```
@@ -123,7 +131,26 @@ sudo pihole-upstreamtime -d 7 -t 20 -m 10       # 20 slowest domains, min. 10 qu
 
 Full documentation: [pihole-upstreamtime.md](pihole-upstreamtime.md)
 
+## pihole-dnsproxy
+
+Installs AdGuard dnsproxy from the official GitHub release (SHA-256 checked) as a
+hardened systemd service on `127.0.0.1#5053`, with a config for Pi-hole: Cloudflare
+and Google via DNS-over-HTTPS over HTTP/3 in parallel, Quad9 unfiltered as fallback,
+16 MB cache, no rate limit. Updates roll back on
+their own if the new version doesn't start or doesn't answer.
+
+```bash
+sudo pihole-dnsproxy install --auto --pihole    # install, weekly updates, set as Pi-hole upstream
+sudo pihole-dnsproxy status                     # versions, service, timer, DNS test
+sudo pihole-dnsproxy update                     # update by hand
+sudo pihole-dnsproxy check                      # exit 2 if an update is available
+```
+
+Full documentation: [pihole-dnsproxy.md](pihole-dnsproxy.md)
+
 ## Common options
+
+These are for the database scripts.
 
 | Option | Meaning |
 |---|---|
